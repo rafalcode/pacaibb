@@ -20,8 +20,15 @@ if argquan != 2:
     print("Press u to undo a click, and ESC when done. You will then be asked for the text.")
     print("A complete 8 line file with extension \"conft\" is written, ready for the speeb and instcap programs.")
     sys.exit(2)
-else:
-    print("AOK. Click the 3 points, u to undo. Press ESC (not Alt-F4) when done")
+
+# set output text file, and ask now rather than after all the clicking
+fout = Path(sys.argv[1]).stem + ".conft"
+if Path(fout).exists():
+    if input(f"{fout} already exists. Overwrite it? [y/N] ").strip().lower() not in ("y", "yes"):
+        print(f"OK, {fout} left as it is.")
+        sys.exit(1)
+
+print("AOK. Click the 3 points, u to undo. Press ESC (not Alt-F4) when done")
 
 # somewhat incredibly for me, img is a string and now becomes a variable:
 # ignore any EXIF orientation, because the C programs do too, and the coordinates must match theirs.
@@ -73,8 +80,7 @@ rx, ry, rw, rh = min(x0,x1), min(y0,y1), abs(x1-x0), abs(y1-y0)
 
 text = input("Text for the rectangle, one line (pango markup OK, so write & as &amp; and < as &lt;): ")
 
-# set output text file: bare numbers, because all of speeb0, speeb1 and instcap0 can read those
-fout = Path(sys.argv[1]).stem + ".conft"
+# write output text file: bare numbers, because all of speeb0, speeb1 and instcap0 can read those
 with open(fout, 'w') as outfile:
     for line in (Path(sys.argv[1]), mx, my, rx, ry, rw, rh, text):
         outfile.write(f"{line}\n")
