@@ -6,7 +6,8 @@
 #include<math.h>
 #include"balloon.h"
 
-#define LWD 2 // line width
+#define LWDFRAC 0.01 // line width, as a fraction of the balloon size
+#define MINLWD 1 // but never thinner than this, in pixels
 #define TAILHALF 0.13 // half the gap in the ellipse where the tail joins, in radians
 #define FONTDEF "FS Albert" // no size here: the largest that fits is used
 #define MINFONTSZ 8 // smallest font size (points), used even if the text does not fit
@@ -124,7 +125,8 @@ balinfo_t drawballoon(cairo_t *cr, rpla_t *r, float mx, float my, const char *th
     cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_fill_preserve(cr);
     cairo_set_source_rgb(cr, 0, 0, 0);
-    cairo_set_line_width(cr, LWD);
+    // size here is the geometric mean of width and height, so long thin balloons get a sensible outline too
+    cairo_set_line_width(cr, fmax(MINLWD, LWDFRAC*sqrt(bi.ew*bi.eh)));
     cairo_stroke(cr);
 
     lay0(cr, r, thetext, &bi);
