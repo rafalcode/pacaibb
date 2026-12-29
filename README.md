@@ -64,6 +64,18 @@ If that file already exists, you are asked first whether to overwrite it.
 
 Portrait images are shown rotated, but the coordinates recorded are those of the actual file.
 
+# bubview: the same, but showing the balloon
+A small image viewer in C with GTK 4, so no cv2. Click the same three points, and the elliptical balloon appears
+on the image straight away, exactly as speeb2 will draw it.
+
+    ./bubview throw.jpg "To <b>hell</b> with you!"
+
+- u undoes the last click, s saves the conft file, and Esc quits.
+- If the conft file already exists, you have to press s twice to overwrite it.
+- The image is scaled down to fit the window. There is no zoom or pan yet.
+
+The drawing code is in balloon.c, which speeb2 uses too.
+
 ## the conft file
 It has 8 lines, and the order matters:
 

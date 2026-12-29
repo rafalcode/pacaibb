@@ -1,5 +1,5 @@
 # taking bits out of pacariodems to get the building blocks of the code.
-EXECUTABLES=htblkz htblk jpgo imred0 imclip jpred0 jpred1 tblockr pabb cairosimple mycaisimp son0 son1 son2 tb2 jpred2 xif0 jpred3 jpred4 convda jpred5 xif1 speeb0 speeb1 speeb2 pabb2 roxlu chagex0 chagex1 chagex2 chagex01 chagex02 chagya0 cairotwisted ctwi0 chab0 bdt0 arrow0 outrarr0 arrow1 outrarr1 chagex03 instcap0
+EXECUTABLES=htblkz htblk jpgo imred0 imclip jpred0 jpred1 tblockr pabb cairosimple mycaisimp son0 son1 son2 tb2 jpred2 xif0 jpred3 jpred4 convda jpred5 xif1 speeb0 speeb1 speeb2 bubview pabb2 roxlu chagex0 chagex1 chagex2 chagex01 chagex02 chagya0 cairotwisted ctwi0 chab0 bdt0 arrow0 outrarr0 arrow1 outrarr1 chagex03 instcap0
 
 CC=gcc
 CFLAGS=-g -Wall
@@ -38,8 +38,11 @@ speeb0: speeb0.c
 speeb1: speeb1.c
 	${CC} ${CFLAGS} ${ARCHPANGINCS} -o $@ $^ ${ARCHPANGLIBS}
 # elliptical speech balloon
-speeb2: speeb2.c
-	${CC} ${CFLAGS} ${ARCHPANGINCS} -o $@ $^ ${ARCHPANGLIBS}
+speeb2: speeb2.c balloon.c balloon.h
+	${CC} ${CFLAGS} ${ARCHPANGINCS} -o $@ $(filter %.c,$^) ${ARCHPANGLIBS}
+# image viewer: click 3 points and see the balloon. Needs GTK 4
+bubview: bubview.c balloon.c balloon.h
+	${CC} ${CFLAGS} $(shell pkg-config --cflags gtk4) -o $@ $(filter %.c,$^) $(shell pkg-config --libs gtk4) -lm -lcairo_jpg -ljpeg
 instcap0: instcap0.c
 	${CC} ${CFLAGS} ${ARCHPANGINCS} -o $@ $^ ${ARCHPANGLIBS}
 
