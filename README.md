@@ -98,7 +98,7 @@ block out part of the photograph. It certainly does block out, but that is actua
 speeb0 and speeb1 draw a rectangular balloon, speeb2 an elliptical one. All use the same conft file.
 In speeb2 the rectangle is the text area, and the ellipse goes through its four corners. So the balloon is
 about 1.41 times the width and height of the rectangle, and you need to leave room for that around it.
-speeb2 also shrinks the font, down to 8 points, until the text fits in the rectangle.
+speeb2 uses the largest font size that lets the text fit in the rectangle, but never less than 8 points.
 
 # a.png
 This is two paragraphs from Walter Pater on a 1000x1000 png with dark pink text on black background which was quite attractive. I was mystified how it was generated.

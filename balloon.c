@@ -8,9 +8,18 @@
 
 #define LWD 2 // line width
 #define TAILHALF 0.13 // half the gap in the ellipse where the tail joins, in radians
-#define FONTDEF "FS Albert 28" // the size here is the biggest that will be used
-#define MINFONTSZ 8 // smallest font size (points) to try when shrinking text to fit
-#define FONTSTEP 0.5 // how much smaller each try is, in points
+#define FONTDEF "FS Albert" // no size here: the largest that fits is used
+#define MINFONTSZ 8 // smallest font size (points), used even if the text does not fit
+#define FONTSTEP 0.5 // font sizes are tried in steps of this many points
+
+/* set the layout to font size fsz (in points), and see if the text then fits in availw x availh pixels */
+static int fitsat(PangoLayout *playout, PangoFontDescription *desc, double fsz, float availw, float availh, PangoRectangle *ink, PangoRectangle *logi)
+{
+    pango_font_description_set_size(desc, (int)(fsz*PANGO_SCALE));
+    pango_layout_set_font_description(playout, desc); // the layout takes a copy, so it has to be set each time
+    pango_layout_get_pixel_extents(playout, ink, logi);
+    return logi->height <= availh && logi->width <= availw;
+}
 
 static void lay0(cairo_t *cr, rpla_t *r, const char *thetext, balinfo_t *bi)
 {
@@ -23,7 +32,6 @@ static void lay0(cairo_t *cr, rpla_t *r, const char *thetext, balinfo_t *bi)
         printf("Failed: pango_font_description_from_string() came back NULL\n");
         exit(EXIT_FAILURE);
     }
-    pango_layout_set_font_description(playout, desc);
 
     char *parstr=NULL; // the actual text to show, without the markup.
     PangoAttrList *attlst=NULL;
@@ -42,17 +50,21 @@ static void lay0(cairo_t *cr, rpla_t *r, const char *thetext, balinfo_t *bi)
 
     PangoRectangle inkrect;
     PangoRectangle logirect;
-    pango_layout_get_pixel_extents(playout, &inkrect, &logirect);
 
-    // too tall, or a word too long for the width? Then try smaller and smaller fonts.
+    /* Find the largest font size that fits, by halving the range each time.
+     * lo is a number of steps above MINFONTSZ which fits (or is 0), and hi is one which does not:
+     * letters as tall as the rect never fit, because a line is always taller than its letters. */
     float availw = r->w - r->rm - r->lm;
-    double fsz = (double)pango_font_description_get_size(desc)/PANGO_SCALE;
-    while((logirect.height > r->h || logirect.width > availw) && fsz-FONTSTEP >= MINFONTSZ) {
-        fsz -= FONTSTEP;
-        pango_font_description_set_size(desc, (int)(fsz*PANGO_SCALE));
-        pango_layout_set_font_description(playout, desc); // the layout takes a copy, so set it again
-        pango_layout_get_pixel_extents(playout, &inkrect, &logirect);
+    int lo=0, hi=(int)((r->h - MINFONTSZ)/FONTSTEP)+1;
+    while(hi-lo > 1) {
+        int mid=(lo+hi)/2;
+        if(fitsat(playout, desc, MINFONTSZ + mid*FONTSTEP, availw, r->h, &inkrect, &logirect))
+            lo=mid;
+        else
+            hi=mid;
     }
+    double fsz = MINFONTSZ + lo*FONTSTEP;
+    fitsat(playout, desc, fsz, availw, r->h, &inkrect, &logirect); // the last one tried may not be the best one
     bi->fsz=fsz;
     bi->ink=inkrect;
     bi->logi=logirect;
