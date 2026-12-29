@@ -24,6 +24,7 @@
 #define LWD 3 // line width
 #define FONTDEF "FS Albert 28"
 #define THROWAWAYMEMSZ 128
+#define CONFLINES 8 // number of lines needed in the conft file
 
 typedef struct /* rpla_t: rectanglemetn placement type xy and top left pos, w and h width and height. */
 {
@@ -48,21 +49,20 @@ void prtcoords(rpla_t *r, float *mx, float *my)
     printf("Extent of rect=(%4.4f,%4.4f)\n", r->w, r->h);
 }
 
+char *valpart(char *line) // value part of a conft line: accepts both "label=value" and a bare "value"
+{
+    char *eq=strchr(line, '=');
+    return eq ? eq+1 : line;
+}
+
 void popcoords(rpla_t *r0, float *mx, float *my, larr_t *la) // populate the coords
 {
-    char *colon=NULL;
-    colon=strchr(la->l[3], '=');
-    r0->x=atoi(colon+1);
-    colon=strchr(la->l[4], '=');
-    r0->y=atoi(colon+1);
-    colon=strchr(la->l[5], '=');
-    r0->w=atoi(colon+1);
-    colon=strchr(la->l[6], '=');
-    r0->h=atoi(colon+1);
-    colon=strchr(la->l[1], '=');
-    *mx = atof(colon+1);
-    colon=strchr(la->l[2], '=');
-    *my = atof(colon+1);
+    *mx = atof(valpart(la->l[1]));
+    *my = atof(valpart(la->l[2]));
+    r0->x=atoi(valpart(la->l[3]));
+    r0->y=atoi(valpart(la->l[4]));
+    r0->w=atoi(valpart(la->l[5]));
+    r0->h=atoi(valpart(la->l[6]));
     // hard code these tow for now.
     r0->lm = 10;
     r0->rm =0;
@@ -205,7 +205,8 @@ void lay0(cairo_t *cr, rpla_t *r, char *thetext)
 int main(int argc, char* argv[])
 {
     if(argc!=2) {
-        printf("Please give 1 argument: a (raw) configuration file with 8 lines as follows:\n");
+        printf("Please give 1 argument: a configuration file with 8 lines as follows:\n");
+        printf("(lines 2-7 can be a bare number, or label=number)\n");
         printf("1) name of JPG file on which textrect will go\n");
         printf("2) xcoord of originating mouth (spike)\n");
         printf("3) ycoord of originating mouth (spike)\n");
@@ -220,6 +221,10 @@ int main(int argc, char* argv[])
 
     // read in conf .. decides everything
     larr_t *la=slurplines(argv[1]);
+    if(la->asz < CONFLINES) {
+        fprintf(stderr, "Error: %s has only %i line(s), but %i are needed. Run without arguments to see what they are.\n", argv[1], la->asz, CONFLINES);
+        exit(EXIT_FAILURE);
+    }
 
     cairo_status_t status; // variable to hold the various states of the cairo lib
     cairo_surface_t *surf0 = cairo_image_surface_create_from_jpeg(la->l[0]);
