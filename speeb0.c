@@ -24,6 +24,7 @@
 #define LWD 3 // line width
 #define FONTDEF "FS Albert 24"
 #define THROWAWAYMEMSZ 128
+#define CONFLINES 8 // number of lines needed in the conft file
 
 typedef struct /* rpla_t: rectanglemetn placement type xy and top left pos, w and h width and height. */
 {
@@ -194,6 +195,10 @@ int main(int argc, char* argv[])
 
     // read in conf .. decides everything
     larr_t *la=slurplines(argv[1]);
+    if(la->asz < CONFLINES) {
+        fprintf(stderr, "Error: %s has only %i line(s), but %i are needed. Run without arguments to see what they are.\n", argv[1], la->asz, CONFLINES);
+        exit(EXIT_FAILURE);
+    }
 
     cairo_status_t status; // variable to hold the various states of the cairo lib
     cairo_surface_t *surf0 = cairo_image_surface_create_from_jpeg(la->l[0]);
