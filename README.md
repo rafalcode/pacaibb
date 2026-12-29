@@ -46,13 +46,38 @@ library and put it into /usr/local
 In terms of output, png is a good idea as it's failry efficient. PDF is not so good
 it seems to take all the jpg even if you only deal with a part of it.
 
-# Using the python scripts for recording image click points.
-We want to purposefully click an image and get the pixel coordinates of the location reocrded onto a file.
-There are very many image viewers and may one or two do this, but a python script will also do it
-using img.show(). cc0.py is the template for it.
-So the cv2 imshow() required leanring. With big images, You can pan around with mouse by holding down <ALT> and left clicking.
-You can imagine it's quite easy to left click without ALT, unfortunately these will register as click poisitons
-so you have to avoid that.
+# imclicker.py: making a conft file by clicking on an image
+We want to purposefully click an image and get the pixel coordinates of the location recorded onto a file.
+There are very many image viewers and maybe one or two do this, but a python script will also do it,
+using cv2's imshow(). It needs OpenCV for python (cv2) and numpy.
+
+    ./imclicker.py throw.jpg
+
+- Left click three points, in this order: the spike (mouth), the topleft corner of the text rectangle, and its bottomright corner.
+- Press u to undo the last click.
+- With big images, you can pan around with the mouse by holding down ALT and left clicking. These clicks are not recorded.
+- Press ESC when done (q will not do). With fewer than three points, no file is written.
+- Then type the text in the terminal, on one line. Pango markup is OK, so write & as `&amp;` and < as `&lt;`.
+
+The output is named after the image, so throw.jpg gives throw.conft, in the current directory.
+If that file already exists, you are asked first whether to overwrite it.
+
+Portrait images are shown rotated, but the coordinates recorded are those of the actual file.
+
+## the conft file
+It has 8 lines, and the order matters:
+
+1. name of the JPG file
+2. xcoord of the spike
+3. ycoord of the spike
+4. xcoord of the topleft corner of the rectangle
+5. ycoord of the topleft corner of the rectangle
+6. width of the rectangle
+7. height of the rectangle
+8. the text
+
+Lines 2 to 7 can be bare numbers, which is what imclicker.py writes, or label=number, as in throw.conftx.
+speeb1 and instcap0 read both, but speeb0 only reads bare numbers.
 
 # speeb*, the speech bubble programs
 now the nature of the speech bubble needs some clarification. Should it be white background? And so 
