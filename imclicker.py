@@ -80,7 +80,7 @@ rx, ry, rw, rh = min(x0,x1), min(y0,y1), abs(x1-x0), abs(y1-y0)
 
 text = input("Text for the rectangle, one line (pango markup OK, so write & as &amp; and < as &lt;): ")
 
-# write output text file: bare numbers, because all of speeb0, speeb1 and instcap0 can read those
+# write output text file: bare numbers, though the C programs also accept label=number
 with open(fout, 'w') as outfile:
     for line in (Path(sys.argv[1]), mx, my, rx, ry, rw, rh, text):
         outfile.write(f"{line}\n")

@@ -77,7 +77,7 @@ It has 8 lines, and the order matters:
 8. the text
 
 Lines 2 to 7 can be bare numbers, which is what imclicker.py writes, or label=number, as in throw.conftx.
-speeb1 and instcap0 read both, but speeb0 only reads bare numbers.
+speeb0, speeb1 and instcap0 all read both.
 
 # speeb*, the speech bubble programs
 now the nature of the speech bubble needs some clarification. Should it be white background? And so 

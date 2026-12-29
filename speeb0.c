@@ -169,10 +169,17 @@ void lay0(cairo_t *cr, rpla_t r, char *thetext)
 	pango_font_description_free(desc);
 }
 
+char *valpart(char *line) // value part of a conft line: accepts both "label=value" and a bare "value"
+{
+    char *eq=strchr(line, '=');
+    return eq ? eq+1 : line;
+}
+
 int main(int argc, char* argv[])
 {
     if(argc!=2) {
-        printf("Please give 1 argument: a (raw) configuration file with 8 lines as follows:\n");
+        printf("Please give 1 argument: a configuration file with 8 lines as follows:\n");
+        printf("(lines 2-7 can be a bare number, or label=number)\n");
         printf("1) name of JPG file on which textrect will go\n");
         printf("2) xcoord of originating mouth\n");
         printf("3) ycoord of originating mouth\n");
@@ -198,10 +205,10 @@ int main(int argc, char* argv[])
     /* here is our text rect */
     /* We're only going to split x, the horiz axis, up. We will use the canvas' y or vertspace */
     rpla_t r0;
-    r0.x=atoi(la->l[3]);
-    r0.y=atoi(la->l[4]);
-    r0.w=atoi(la->l[5]);
-    r0.h=atoi(la->l[6]);
+    r0.x=atoi(valpart(la->l[3]));
+    r0.y=atoi(valpart(la->l[4]));
+    r0.w=atoi(valpart(la->l[5]));
+    r0.h=atoi(valpart(la->l[6]));
     r0.lm = 10;
     r0.rm =0;
 
@@ -212,8 +219,8 @@ int main(int argc, char* argv[])
    // cairo_fill(cr);
 
    /* from top right to mouth-xy */
-   float mx = atoi(la->l[1]);
-   float my = atoi(la->l[2]);
+   float mx = atoi(valpart(la->l[1]));
+   float my = atoi(valpart(la->l[2]));
    cairo_move_to(cr, mx, my);
    cairo_line_to(cr, r0.x+r0.w*0.9, r0.y);
    cairo_line_to(cr, r0.x, r0.y); //across left
