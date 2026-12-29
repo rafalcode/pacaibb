@@ -77,11 +77,16 @@ It has 8 lines, and the order matters:
 8. the text
 
 Lines 2 to 7 can be bare numbers, which is what imclicker.py writes, or label=number, as in throw.conftx.
-speeb0, speeb1 and instcap0 all read both.
+speeb0, speeb1, speeb2 and instcap0 all read both.
 
 # speeb*, the speech bubble programs
 now the nature of the speech bubble needs some clarification. Should it be white background? And so 
 block out part of the photograph. It certainly does block out, but that is actualy the traditional speech bubble.
+
+speeb0 and speeb1 draw a rectangular balloon, speeb2 an elliptical one. All use the same conft file.
+In speeb2 the rectangle is the text area, and the ellipse goes through its four corners. So the balloon is
+about 1.41 times the width and height of the rectangle, and you need to leave room for that around it.
+speeb2 also shrinks the font, down to 8 points, until the text fits in the rectangle.
 
 # a.png
 This is two paragraphs from Walter Pater on a 1000x1000 png with dark pink text on black background which was quite attractive. I was mystified how it was generated.
